@@ -1,0 +1,17 @@
+- insert:
+    - id: feiyu-call-tools
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: feiyucall
+        transport: stdio
+        # No absolute project paths: resolve the current DSH runtime/profile at load time.
+        command: !!js "process.env.DSH_HOME ? process.env.DSH_HOME + '/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node.exe' : 'node'"
+        args:
+          - !!js "(process.env.DSH_PROFILE_DIR || (process.env.DSH_HOME + '/profiles/desktop')) + '/node_modules/dsh-feiyu-call-tools/mcp/server.mjs'"
+        cwd: !!js "(process.env.DSH_PROFILE_DIR || (process.env.DSH_HOME + '/profiles/desktop')) + '/node_modules/dsh-feiyu-call-tools'"
+        env:
+          FEIYU_CALL_API: http://127.0.0.1:43110
+        failOnStartupError: true
+        startupTimeoutMs: 15000
+        toolCallTimeoutMs: 60000
+        toolLoading: eager

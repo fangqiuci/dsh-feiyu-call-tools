@@ -1,0 +1,37 @@
+{
+  "name": "dsh-feiyu-call-tools",
+  "version": "0.3.0",
+  "description": "MCP tools to inspect and control a running Feiyu QQ video-call bridge.",
+  "license": "MIT",
+  "author": "fangqiuci",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fangqiuci/dsh-feiyu-call-tools.git"
+  },
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "mcp/server.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "qq",
+    "voice",
+    "video-call",
+    "mcp"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
