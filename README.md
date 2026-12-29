@@ -1,24 +1,32 @@
 # dsh-feiyu-call-tools
 
-大肥鱼 QQ 视频通话的 **DSH 侧 MCP 工具插件**：给 DeepSeek Harness 的代理加上十个本机工具，用来查看并控制已经运行的 Feiyu QQ 通话桥（call-bridge）。
+大肥鱼 QQ 视频通话的 **DSH 侧 MCP 工具插件**：给 DeepSeek Harness 的代理加上十一个本机工具，用来查看并控制已经运行的 Feiyu QQ 通话桥（call-bridge）。
 
 > 这是一个“伴侣插件”。语音通话本体（本地 ASR、DSH 对话、SAPI 语音、视觉摘要、OBS 形象、虚拟麦克风）是单独的 Windows 运行时；本仓库只包含 DSH 的 MCP 工具和连接配置。
 
 ## 安装
 
 1. **准备通话运行时**（Windows 桌面机）  
-   从 [v0.3.0 Release](https://github.com/fangqiuci/dsh-feiyu-call-tools/releases/tag/v0.3.0) 下载 `qq-bridge-call-test-20261224-r28.zip`，解压后按包内 README 运行 `setup.cmd`，再执行 `start-test.cmd`（或 `call-bridge.cmd watch`）。  
+   从 [最新 Release](https://github.com/fangqiuci/dsh-feiyu-call-tools/releases/latest) 下载最新的 `qq-bridge-call-test-*.zip`，解压后按包内 README 运行 `setup.cmd`，再执行 `start-test.cmd`（或 `call-bridge.cmd watch`）。  
    watcher 运行后，本机控制面 API 默认在 `http://127.0.0.1:43110`。
 2. **安装本插件**：在 DSH 插件市场找到本插件安装，或让 DSH 安装本 GitHub 仓库。  
    安装后 DSH 会出现 `mcp__feiyucall__*` 工具。若插件面板提示重载/重启，请照做。
-3. 调用 `mcp__feiyucall__status`：能返回通话桥状态就说明连接成功。watcher 没有运行时，工具会报“本地通话桥未启动”之类的错误，这是正常的依赖提示。
+3. 先调用 `mcp__feiyucall__health`：它只检查 watcher 是否可达、API 地址是否对，并给出缺的步骤；返回 `ok: true` 后再调用 `mcp__feiyucall__status`。
+4. 公开版首次自动接听需要**先在 Console 加主叫头像白名单**（默认只响铃，不会自动接）；在 Console 的本机控制里加一次“加最近来电头像”即可。之后可关闭白名单检查或保持只对熟人自动接听。
 
 本插件的 `cordis.patch.yml` 使用 `$DSH_HOME`、`$DSH_PROFILE_DIR` 在加载时解析 DSH 自带的 Node 与插件文件，不写死盘符。如果你的 DSH 安装不在标准位置，或你想改变 API 地址，改 `cordis.patch.yml` 里的 `command` / `cwd` / `FEIYU_CALL_API` 即可。
+
+嫌手动解压麻烦时，可在这个插件仓库里运行下面这条命令，它会自动取最新 Release 的运行时 zip、校验 SHA-256 并解压到 `%USERPROFILE%\qq-bridge-call-test`（仍需要你按提示运行 `setup.cmd`）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
+```
 
 ## 工具
 
 | 工具 | 作用 |
 |---|---|
+| `mcp__feiyucall__health` | 检查运行时是否可达、API 地址是否对；连不上时给出安装/启动指引 |
 | `mcp__feiyucall__status` | 查看状态：是否在通话、语音代理/自动接听、今日形象、最近总结和事件 |
 | `mcp__feiyucall__speak` | 让通话中的大肥鱼说一段话，会打断当前 TTS |
 | `mcp__feiyucall__hangup` | 挂断当前 QQ 通话 |
@@ -37,11 +45,12 @@
 - `speak` / `hangup` / `look` 需要当前有响铃或通话窗口；`look_screen` 需要「屏幕共享」窗口。
 - 自动接听仍受通话运行时的主叫头像白名单限制；本插件只是开关，不绕过白名单。
 - 插件只访问本机 loopback API，不把数据发到外网。
+- 语音通话运行时默认 `requireWhitelist=true`：不在白名单里的来电只响铃、不自动接；需要先在 Console 里添加主叫头像。
 
 ## 文件
 
 - `cordis.patch.yml`：插入一个 `@deepseek-ai/dsh-mcp-client` 行，stdio 启动本地 MCP server。
-- `mcp/server.mjs`：零依赖 Node MCP server，实现上面十个工具。
+- `mcp/server.mjs`：零依赖 Node MCP server，实现上面十一个工具。
 - `locale/*.json`、`icon.svg`：插件管理器的显示信息。
 
 ## License

@@ -12,6 +12,12 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
+    name: 'health',
+    description:
+      '检查大肥鱼 QQ 通话运行时是否在本机跑起来：报告 API 地址、watcher 是否可达；连不上时给出安装/启动指引。第一次装插件或工具报连接错误时先用它。',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
     name: 'speak',
     description:
       '让正在进行的 QQ 通话里的大肥鱼说一句话（会打断当前播放的 TTS）。仅在有通话时可用；建议 80 字以内。',
@@ -104,11 +110,29 @@ function send(message) {
   process.stdout.write(JSON.stringify(message) + '\n');
 }
 
+function connectionHint(error) {
+  const text = String(error?.message || error || '');
+  if (!/fetch failed|ECONNREFUSED|ENOTFOUND|abort|timeout/i.test(text)) return text;
+  return [
+    text,
+    '',
+    '大肥鱼 QQ 通话运行时可能还没启动：',
+    '1. 下载并解压最新运行时：https://github.com/fangqiuci/dsh-feiyu-call-tools/releases/latest',
+    '2. 在压缩包根目录运行 setup.cmd（第一次），然后运行 start-test.cmd 或 call-bridge.cmd watch',
+    '3. 打开 http://127.0.0.1:43110/console 能显示 Console 后，再调用这里；首次自动接听前要先在 Console 加主叫头像白名单。',
+  ].join('\n');
+}
+
 async function api(pathname, init = {}) {
-  const res = await fetch(API + pathname, {
-    ...init,
-    headers: { 'content-type': 'application/json' },
-  });
+  let res;
+  try {
+    res = await fetch(API + pathname, {
+      ...init,
+      headers: { 'content-type': 'application/json' },
+    });
+  } catch (e) {
+    throw new Error(connectionHint(e));
+  }
   const text = await res.text();
   let body;
   try {
@@ -137,6 +161,37 @@ function textResult(value, isError = false) {
 }
 
 async function runTool(name, args) {
+  if (name === 'health') {
+    const out = { ok: false, api: API, reachable: false, checkedAt: new Date().toISOString() };
+    try {
+      const res = await fetch(API + '/api/health', { signal: AbortSignal.timeout(4000) });
+      out.reachable = res.ok;
+      out.httpStatus = res.status;
+      if (res.ok) {
+        out.ok = true;
+        try {
+          const snap = await (await fetch(API + '/api/console', { signal: AbortSignal.timeout(8000) })).json();
+          out.status = snap?.avatar?.status || '';
+          out.callActive = Boolean(snap?.avatar?.callActive);
+          out.autoAnswer = Boolean(snap?.runtime?.autoAnswerActive);
+          out.whitelistEntries = Array.isArray(snap?.runtime?.whitelist?.entries)
+            ? snap.runtime.whitelist.entries.length
+            : null;
+          out.firstAudioP50Ms = snap?.metrics?.samples?.asrFinalToFirstAudio?.p50 ?? null;
+          out.firstAudioP95Ms = snap?.metrics?.samples?.asrFinalToFirstAudio?.p95 ?? null;
+        } catch {}
+        out.hint = out.autoAnswer && out.whitelistEntries === 0
+          ? 'watcher 正常；自动接听已开，但主叫头像白名单为空，所以现在只会响铃。先在 Console 的“本机控制”里点“加最近来电头像”。'
+          : 'watcher 正常。若自动接听不生效，检查 Console 的主叫头像白名单是否已加入当前来电人。';
+      } else {
+        out.hint = connectionHint(new Error('fetch failed'));
+      }
+    } catch (e) {
+      out.error = String(e?.message || e).slice(0, 200);
+      out.hint = connectionHint(e);
+    }
+    return textResult(out);
+  }
   if (name === 'status') {
     const snap = await api('/api/console');
     const avatar = snap.avatar || {};
@@ -238,7 +293,7 @@ async function handleMessage(message) {
       result: {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'feiyu-qq-call', version: '0.3.0' },
+        serverInfo: { name: 'feiyu-qq-call', version: '0.4.0' },
         instructions:
           'Local QQ call bridge tools for 大肥鱼. Requires watcher at 127.0.0.1:43110. QQ only; auto-answer is gated by the caller-avatar whitelist.',
       },

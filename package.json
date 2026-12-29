@@ -1,6 +1,6 @@
 {
   "name": "dsh-feiyu-call-tools",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "MCP tools to inspect and control a running Feiyu QQ video-call bridge.",
   "license": "MIT",
   "author": "fangqiuci",
@@ -18,7 +18,10 @@
     "locale/*.json",
     "icon.svg",
     "mcp/server.mjs",
+    "scripts/install-runtime.ps1",
     "README.md",
+    "README.en.md",
+    "assets/icon-180.png",
     "LICENSE"
   ],
   "keywords": [
