@@ -25,8 +25,9 @@ After installing the plugin, click **Feiyu call** at the foot of the DSH sidebar
 
 - **Status**: idle / in call / speaking, auto-answer, whitelist count, current avatar, latest call summary, and 7-day first-audio latency (p50 / p95 / max).
 - **Controls**: make Feiyu say something, hang up the current call, toggle auto-answer, next look, random look, and open the full Console.
+- **Entry flow**: “Full Console” now plays a **15-second boot animation** (`/boot`: deep-sea palette, ice-blue/gold HUD rings and call-core startup logs; skippable) and then opens the **wardrobe** (`/pick`). Click **Console** at the wardrobe’s top right for the control panel. The Console header’s “open wardrobe” link also goes through `/boot`.
 - **Offline guide**: when the watcher is not running, the panel shows the startup steps and download link; press Retry after starting it.
-- The panel reads the local API at `http://127.0.0.1:43110`; the runtime must support CORS from the DSH page, i.e. r30 or newer shipped with the v0.5.0 release. An old r29 runtime will leave the panel offline.
+- The panel reads the local API at `http://127.0.0.1:43110`; the runtime must ship CORS and the `/boot` page, i.e. r31 or newer from the v0.6.0 release. r30 lacks `/boot`; r29 leaves the panel offline.
 - The watcher still runs locally. If DSH restarts, a watcher started by it exits; run `start-test.cmd` again.
 
 ## Tools
@@ -49,7 +50,7 @@ After installing the plugin, click **Feiyu call** at the foot of the DSH sidebar
 
 - Windows + QQ NT video calls only. WeChat is not touched.
 - The Feiyu QQ call bridge runtime must be running locally; default API is `http://127.0.0.1:43110`.
-- The built-in DSH panel needs runtime r30 or newer (its loopback API allows CORS requests from the DSH page).
+- The built-in DSH panel and the 15-second boot animation need runtime r31 or newer (its loopback API allows CORS from the DSH page and serves `/boot`).
 - `speak` / `hangup` / `look` need an active or ringing call window. `look_screen` needs a shared screen.
 - The tools only call the loopback API; no data is sent to the internet.
 - Auto-answer follows the caller-avatar whitelist. The public runtime defaults to whitelist enforcement on. The plugin does not bypass it.

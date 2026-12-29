@@ -1,7 +1,7 @@
 {
   "name": "dsh-feiyu-call-tools",
-  "version": "0.5.0",
-  "description": "DSH sidebar panel and MCP tools to inspect and control a running Feiyu QQ video-call bridge.",
+  "version": "0.6.0",
+  "description": "DSH sidebar panel, 15-second boot animation entry and MCP tools for the Feiyu QQ video-call bridge.",
   "license": "MIT",
   "author": "fangqiuci",
   "type": "module",

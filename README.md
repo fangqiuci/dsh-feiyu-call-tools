@@ -28,8 +28,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
 
 - **状态**：待机 / 通话中 / 正在说话、自动接听、白名单数量、当前形象、最近一次通话总结、近 7 天首音延迟（p50 / p95 / max）。
 - **控制**：让大肥鱼说一句、挂断当前通话、开关自动接听、换下一个造型、随机一张、打开完整 Console。
+- **进入流程**：点「完整 Console」会先播放 **15 秒开机动画**（`/boot`，深海蓝 + 冰蓝/金色 HUD 光环与视讯启动日志，可跳过），结束后自动进入 **形象衣橱**（`/pick`）；在衣橱右上角点 **Console** 进入通话控制台。Console 页头的「打开形象衣橱」也先经过 `/boot` 动画。
 - **离线指引**：watcher 没启动时，面板直接显示启动步骤和下载链接；启动后点“重试”即可。
-- 面板通过本机 `http://127.0.0.1:43110` API 取数据；运行时需要带跨源（CORS）支持，即 v0.5.0 Release 附带的 r30 或更新版本。只装了旧 r29 运行时的话，面板会一直显示离线，升级运行时即可。
+- 面板通过本机 `http://127.0.0.1:43110` API 取数据；运行时需要带跨源（CORS）与 `/boot` 页支持，即 v0.6.0 Release 附带的 r31 或更新版本。旧 r30 会没有 `/boot`，旧 r29 连面板也会离线。
 - watcher 仍需在本机运行。DSH 重启后由它启动的 watcher 会退出，重新运行 `start-test.cmd` 即可。
 
 ## 工具
@@ -52,7 +53,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
 
 - Windows + QQ NT 的 **QQ 视频通话**；仅支持 QQ，不触碰微信。
 - 需要 Feiyu QQ call bridge 运行时在本机运行，默认本机 API `http://127.0.0.1:43110`。
-- DSH 内置面板需要 r30 或更新的运行时（本机 API 支持来自 DSH 页面的 loopback / `dsh-app://` 跨源请求）。
+- DSH 内置面板与 15 秒开机动画需要 r31 或更新的运行时（本机 API 支持来自 DSH 页面的 loopback / `dsh-app://` 跨源请求，并提供 `/boot` 动画页）。
 - `speak` / `hangup` / `look` 需要当前有响铃或通话窗口；`look_screen` 需要「屏幕共享」窗口。
 - 自动接听仍受通话运行时的主叫头像白名单限制；本插件只是开关，不绕过白名单。
 - 插件只访问本机 loopback API，不把数据发到外网。

@@ -60,7 +60,7 @@ window.__ModuleLoader__.load({
         refresh: '刷新',
         refreshing: '刷新中…',
         working: '处理中…',
-        footerNote: '这只是控制入口；换装工坊 / 形象衣橱等完整功能在 Console 里。',
+        footerNote: '「完整 Console」会先播放启动动画，再打开形象衣橱；在衣橱右上角点 Console 进入控制台。',
         warnWhitelist: '自动接听已开，但白名单为空：新来电只会响铃。请先在完整 Console 里把来电人头像加入白名单。',
         warnWhitelistOff: '白名单检查已关闭：任何来电都可能被自动接听。',
         errNoActiveCall: '当前没有通话',
@@ -118,7 +118,7 @@ window.__ModuleLoader__.load({
         refresh: 'Refresh',
         refreshing: 'Refreshing…',
         working: 'Working…',
-        footerNote: 'This is a control entry; the full wardrobe and outfit workshop stay in the Console.',
+        footerNote: '“Full Console” plays a startup animation, then opens the wardrobe; click Console at the wardrobe’s top right for the control panel.',
         warnWhitelist: 'Auto-answer is on but the whitelist is empty: new callers will only ring. Add the caller avatar to the whitelist in the full Console first.',
         warnWhitelistOff: 'Whitelist enforcement is off: any caller may be auto-answered.',
         errNoActiveCall: 'No active call',
@@ -389,7 +389,7 @@ window.__ModuleLoader__.load({
               h('h2', { style: UI.title }, t('panelTitle')),
               h('p', { style: UI.sub }, t('panelSubtitle'))
             ),
-            h('button', { type: 'button', style: UI.btn, onClick: () => { setOpen(false); window.open(API_BASE + '/console', '_blank', 'noopener'); } }, t('fullConsole')),
+            h('button', { type: 'button', style: UI.btn, onClick: () => { setOpen(false); window.open(API_BASE + '/boot', '_blank', 'noopener'); } }, t('fullConsole')),
             h('button', { type: 'button', style: UI.btn, onClick: () => setOpen(false), 'aria-label': t('close') }, t('close'))
           ),
           h('div', { style: UI.body },
