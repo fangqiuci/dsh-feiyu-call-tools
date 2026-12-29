@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Feiyu QQ call tools",
-    "description": "Adds local MCP tools to inspect and control a running Feiyu QQ video-call bridge: health check, call status, speak, hang up, capture the call or shared screen, switch appearance, and toggle auto-answer. Requires the Feiyu QQ call bridge watcher with its local API at http://127.0.0.1:43110. QQ only."
+    "description": "Adds a “Feiyu call” entry and native panel to the DSH sidebar: call status, latest summary, 7-day latency, speak in the active call, hang up, reroll the appearance and toggle auto-answer; shows startup steps when the runtime is offline. Also provides local MCP tools for health checks, call or shared-screen capture and more. Requires the Feiyu QQ call bridge watcher with its local API at http://127.0.0.1:43110. QQ only."
   }
 }

@@ -1,13 +1,13 @@
 # dsh-feiyu-call-tools
 
-The DSH-side MCP tools plugin for the Feiyu QQ video-call bridge. It gives DeepSeek Harness agents eleven local tools to inspect and control a running call bridge.
+The DSH-side plugin for the Feiyu QQ video-call bridge. It adds a “Feiyu call” entry and native control panel to the DeepSeek Harness sidebar, and gives agents eleven local MCP tools to inspect and control a running call bridge.
 
-> This is a companion plugin. The call runtime (local ASR, DSH conversation, TTS, vision summaries, OBS avatar and virtual audio) is a separate Windows package. This repository contains only the DSH tools and their connection config.
+> This is a companion plugin. The call runtime (local ASR, DSH conversation, TTS, vision summaries, OBS avatar and virtual audio) is a separate Windows package. This repository contains the DSH native panel, MCP tools and their connection config.
 
 ## Install
 
 1. **Prepare the call runtime** on a Windows desktop: download the latest `qq-bridge-call-test-*.zip` from the [Releases page](https://github.com/fangqiuci/dsh-feiyu-call-tools/releases/latest), extract it, run `setup.cmd` once, then `start-test.cmd` (or `call-bridge.cmd watch`). The local control API listens on `http://127.0.0.1:43110`.
-2. **Install this plugin** from the DSH plugin market, or install this GitHub repository. DSH should then expose the `mcp__feiyucall__*` tools.
+2. **Install this plugin** from the DSH plugin market, or install this GitHub repository. DSH should then expose the `mcp__feiyucall__*` tools and a “Feiyu call” button at the foot of its sidebar, beside Settings.
 3. Call `mcp__feiyucall__health` first. It reports whether the watcher and API are reachable and prints setup steps when they are not.
 4. On first use, add the caller's avatar to the whitelist in the Console: the public runtime defaults to `requireWhitelist=true`, so unknown callers only ring instead of auto-answering.
 
@@ -18,6 +18,16 @@ You can also fetch the runtime with the included script (it downloads the latest
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
 ```
+
+## Built-in DSH panel
+
+After installing the plugin, click **Feiyu call** at the foot of the DSH sidebar to open the native panel — no need to remember `127.0.0.1:43110/console`.
+
+- **Status**: idle / in call / speaking, auto-answer, whitelist count, current avatar, latest call summary, and 7-day first-audio latency (p50 / p95 / max).
+- **Controls**: make Feiyu say something, hang up the current call, toggle auto-answer, next look, random look, and open the full Console.
+- **Offline guide**: when the watcher is not running, the panel shows the startup steps and download link; press Retry after starting it.
+- The panel reads the local API at `http://127.0.0.1:43110`; the runtime must support CORS from the DSH page, i.e. r30 or newer shipped with the v0.5.0 release. An old r29 runtime will leave the panel offline.
+- The watcher still runs locally. If DSH restarts, a watcher started by it exits; run `start-test.cmd` again.
 
 ## Tools
 
@@ -39,6 +49,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
 
 - Windows + QQ NT video calls only. WeChat is not touched.
 - The Feiyu QQ call bridge runtime must be running locally; default API is `http://127.0.0.1:43110`.
+- The built-in DSH panel needs runtime r30 or newer (its loopback API allows CORS requests from the DSH page).
 - `speak` / `hangup` / `look` need an active or ringing call window. `look_screen` needs a shared screen.
 - The tools only call the loopback API; no data is sent to the internet.
 - Auto-answer follows the caller-avatar whitelist. The public runtime defaults to whitelist enforcement on. The plugin does not bypass it.
@@ -46,6 +57,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
 ## Files
 
 - `cordis.patch.yml` — inserts one `@deepseek-ai/dsh-mcp-client` row and starts the local MCP server over stdio.
+- `index.js`, `client.js` — the DSH native panel (sidebar entry + overlay), rendered with React and theme tokens in the browser.
 - `mcp/server.mjs` — zero-dependency Node MCP server implementing the tools above.
 - `locale/*.json`, `icon.svg` — plugin manager metadata.
 - `scripts/install-runtime.ps1` — optional runtime downloader.

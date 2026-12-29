@@ -1,8 +1,8 @@
 # dsh-feiyu-call-tools
 
-大肥鱼 QQ 视频通话的 **DSH 侧 MCP 工具插件**：给 DeepSeek Harness 的代理加上十一个本机工具，用来查看并控制已经运行的 Feiyu QQ 通话桥（call-bridge）。
+大肥鱼 QQ 视频通话的 **DSH 侧插件**：在 DeepSeek Harness 左侧栏加入“大肥鱼通话”入口和原生控制面板，并给代理加上十一个本机 MCP 工具，用来查看并控制已经运行的 Feiyu QQ 通话桥（call-bridge）。
 
-> 这是一个“伴侣插件”。语音通话本体（本地 ASR、DSH 对话、SAPI 语音、视觉摘要、OBS 形象、虚拟麦克风）是单独的 Windows 运行时；本仓库只包含 DSH 的 MCP 工具和连接配置。
+> 这是一个“伴侣插件”。语音通话本体（本地 ASR、DSH 对话、SAPI 语音、视觉摘要、OBS 形象、虚拟麦克风）是单独的 Windows 运行时；本仓库包含 DSH 原生面板、MCP 工具和连接配置。
 
 ## 安装
 
@@ -10,7 +10,7 @@
    从 [最新 Release](https://github.com/fangqiuci/dsh-feiyu-call-tools/releases/latest) 下载最新的 `qq-bridge-call-test-*.zip`，解压后按包内 README 运行 `setup.cmd`，再执行 `start-test.cmd`（或 `call-bridge.cmd watch`）。  
    watcher 运行后，本机控制面 API 默认在 `http://127.0.0.1:43110`。
 2. **安装本插件**：在 DSH 插件市场找到本插件安装，或让 DSH 安装本 GitHub 仓库。  
-   安装后 DSH 会出现 `mcp__feiyucall__*` 工具。若插件面板提示重载/重启，请照做。
+   安装后 DSH 会出现 `mcp__feiyucall__*` 工具，左侧栏底部（设置按钮旁）会出现“大肥鱼通话”按钮。若插件面板提示重载/重启，请照做。
 3. 先调用 `mcp__feiyucall__health`：它只检查 watcher 是否可达、API 地址是否对，并给出缺的步骤；返回 `ok: true` 后再调用 `mcp__feiyucall__status`。
 4. 公开版首次自动接听需要**先在 Console 加主叫头像白名单**（默认只响铃，不会自动接）；在 Console 的本机控制里加一次“加最近来电头像”即可。之后可关闭白名单检查或保持只对熟人自动接听。
 
@@ -21,6 +21,16 @@
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
 ```
+
+## DSH 内置面板
+
+安装插件后，DSH 左侧栏底部会出现 **大肥鱼通话** 按钮。点开就是 DSH 原生面板，不用再手动记住 `127.0.0.1:43110/console`。
+
+- **状态**：待机 / 通话中 / 正在说话、自动接听、白名单数量、当前形象、最近一次通话总结、近 7 天首音延迟（p50 / p95 / max）。
+- **控制**：让大肥鱼说一句、挂断当前通话、开关自动接听、换下一个造型、随机一张、打开完整 Console。
+- **离线指引**：watcher 没启动时，面板直接显示启动步骤和下载链接；启动后点“重试”即可。
+- 面板通过本机 `http://127.0.0.1:43110` API 取数据；运行时需要带跨源（CORS）支持，即 v0.5.0 Release 附带的 r30 或更新版本。只装了旧 r29 运行时的话，面板会一直显示离线，升级运行时即可。
+- watcher 仍需在本机运行。DSH 重启后由它启动的 watcher 会退出，重新运行 `start-test.cmd` 即可。
 
 ## 工具
 
@@ -42,6 +52,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
 
 - Windows + QQ NT 的 **QQ 视频通话**；仅支持 QQ，不触碰微信。
 - 需要 Feiyu QQ call bridge 运行时在本机运行，默认本机 API `http://127.0.0.1:43110`。
+- DSH 内置面板需要 r30 或更新的运行时（本机 API 支持来自 DSH 页面的 loopback / `dsh-app://` 跨源请求）。
 - `speak` / `hangup` / `look` 需要当前有响铃或通话窗口；`look_screen` 需要「屏幕共享」窗口。
 - 自动接听仍受通话运行时的主叫头像白名单限制；本插件只是开关，不绕过白名单。
 - 插件只访问本机 loopback API，不把数据发到外网。
@@ -50,6 +61,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-runtime.ps1
 ## 文件
 
 - `cordis.patch.yml`：插入一个 `@deepseek-ai/dsh-mcp-client` 行，stdio 启动本地 MCP server。
+- `index.js`、`client.js`：DSH 原生面板（侧栏入口 + 浮层），只在浏览器侧用主题 token 和 React。
 - `mcp/server.mjs`：零依赖 Node MCP server，实现上面十一个工具。
 - `locale/*.json`、`icon.svg`：插件管理器的显示信息。
 

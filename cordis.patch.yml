@@ -1,4 +1,6 @@
 - insert:
+    - id: feiyu-call-console
+      name: 'dsh-feiyu-call-tools'
     - id: feiyu-call-tools
       name: '@deepseek-ai/dsh-mcp-client'
       config:
