@@ -104,6 +104,18 @@ const TOOLS = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'call',
+    description:
+      '由大肥鱼主动给主人打 QQ 电话（默认视频通话）。当你想见主人、想给主人打电话时自己调用：会在 QQ 主窗口打开和主人的会话并按「视频通话/语音通话」，电话接通后运行时自动开始视频、接管聊天并在挂断后把这次通话写进记忆。同一时间只能有一通电话；需要运行时已启动、QQ 已登录且和主人的会话在最近列表里。',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        mode: { type: 'string', enum: ['video', 'voice'], description: 'video=视频通话（默认）；voice=语音通话' },
+      },
+      additionalProperties: false,
+    },
+  },
 ];
 
 function send(message) {
@@ -174,15 +186,10 @@ async function runTool(name, args) {
           out.status = snap?.avatar?.status || '';
           out.callActive = Boolean(snap?.avatar?.callActive);
           out.autoAnswer = Boolean(snap?.runtime?.autoAnswerActive);
-          out.whitelistEntries = Array.isArray(snap?.runtime?.whitelist?.entries)
-            ? snap.runtime.whitelist.entries.length
-            : null;
           out.firstAudioP50Ms = snap?.metrics?.samples?.asrFinalToFirstAudio?.p50 ?? null;
           out.firstAudioP95Ms = snap?.metrics?.samples?.asrFinalToFirstAudio?.p95 ?? null;
         } catch {}
-        out.hint = out.autoAnswer && out.whitelistEntries === 0
-          ? 'watcher 正常；自动接听已开，但主叫头像白名单为空，所以现在只会响铃。先在 Console 的“本机控制”里点“加最近来电头像”。'
-          : 'watcher 正常。若自动接听不生效，检查 Console 的主叫头像白名单是否已加入当前来电人。';
+        out.hint = 'watcher 正常。若自动接听不生效，检查 Console 的主叫头像白名单是否已加入当前来电人。';
       } else {
         out.hint = connectionHint(new Error('fetch failed'));
       }
@@ -278,6 +285,10 @@ async function runTool(name, args) {
     if (typeof args?.enable !== 'boolean') throw new Error('enable (boolean) required');
     return textResult(await control('auto-answer', { enable: args.enable }));
   }
+  if (name === 'call') {
+    const mode = args?.mode === 'voice' ? 'voice' : 'video';
+    return textResult(await control('dial', { mode }));
+  }
   throw new Error(`unknown tool: ${name}`);
 }
 
@@ -293,7 +304,7 @@ async function handleMessage(message) {
       result: {
         protocolVersion: '2024-11-05',
         capabilities: { tools: {} },
-        serverInfo: { name: 'feiyu-qq-call', version: '0.4.0' },
+        serverInfo: { name: 'feiyu-qq-call', version: '0.5.0' },
         instructions:
           'Local QQ call bridge tools for 大肥鱼. Requires watcher at 127.0.0.1:43110. QQ only; auto-answer is gated by the caller-avatar whitelist.',
       },

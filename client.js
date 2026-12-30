@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-feiyu-call-tools',
+  id: '@local/feiyu-call-tools',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -30,6 +30,8 @@ window.__ModuleLoader__.load({
         stepWhitelist: '首次自动接听前，在 Console 里把来电人头像加入白名单',
         offlineHint: '启动后保持命令窗口开着；watcher 退出后本面板会再次显示离线。',
         offlineCorsHint: '如果 watcher 已经在运行、却一直显示这里：请把通话运行时升级到 r30 或更新版本（内置面板需要运行时允许来自 DSH 的本机请求）。',
+        consoleUnavailable: '运行时离线',
+        consoleUnavailableTitle: '本机通话运行时未就绪，已禁用「完整 Console」；稍候会自动重试，或按下方步骤启动后点“重试”。',
         downloadRuntime: '下载运行时',
         installGuide: '查看安装说明',
         statusIdle: '待机',
@@ -88,6 +90,8 @@ window.__ModuleLoader__.load({
         stepWhitelist: 'Before enabling auto-answer, add the caller avatar to the whitelist in the Console',
         offlineHint: 'Keep the console window open; if the watcher exits, this panel shows offline again.',
         offlineCorsHint: 'Watcher already running but the panel still shows offline? Update the call runtime to r30 or newer — the built-in panel needs the runtime to allow local requests from DSH.',
+        consoleUnavailable: 'Runtime offline',
+        consoleUnavailableTitle: 'The local call runtime is not ready, so Full Console is disabled. It reconnects automatically; or start it with the steps below and press Retry.',
         downloadRuntime: 'Download runtime',
         installGuide: 'Install guide',
         statusIdle: 'Idle',
@@ -389,7 +393,17 @@ window.__ModuleLoader__.load({
               h('h2', { style: UI.title }, t('panelTitle')),
               h('p', { style: UI.sub }, t('panelSubtitle'))
             ),
-            h('button', { type: 'button', style: UI.btn, onClick: () => { setOpen(false); window.open(API_BASE + '/boot', '_blank', 'noopener'); } }, t('fullConsole')),
+            h('button', {
+              type: 'button',
+              style: Object.assign({}, UI.btn, !snap ? { opacity: 0.48, cursor: 'not-allowed' } : {}),
+              disabled: !snap,
+              title: !snap ? t('consoleUnavailableTitle') : '',
+              onClick: () => {
+                if (!snap) return;
+                setOpen(false);
+                window.open(API_BASE + '/boot', '_blank', 'noopener');
+              },
+            }, snap ? t('fullConsole') : t('consoleUnavailable')),
             h('button', { type: 'button', style: UI.btn, onClick: () => setOpen(false), 'aria-label': t('close') }, t('close'))
           ),
           h('div', { style: UI.body },

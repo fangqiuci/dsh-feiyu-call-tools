@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Feiyu QQ call tools",
-    "description": "Adds a “Feiyu call” entry and native panel to the DSH sidebar: call status, latest summary, 7-day latency, speak in the active call, hang up, reroll the appearance and toggle auto-answer; “Full Console” plays a 15-second boot animation and opens the wardrobe, where Console leads to the control panel; shows startup steps when the runtime is offline. Also provides local MCP tools for health checks, call or shared-screen capture and more. Requires the Feiyu QQ call bridge watcher (r31 or newer) with its local API at http://127.0.0.1:43110. QQ only."
+    "description": "Adds a “Feiyu call” entry and native panel to the DSH sidebar: call status, latest summary, 7-day latency, speak in the active call, hang up, reroll the appearance and toggle auto-answer; “Full Console” plays an ~18.4-second boot animation (stroke-by-stroke line art + 3D volumetric hologram figure) and opens the wardrobe, where Console leads to the control panel; when the runtime is offline it shows startup steps and disables the button as “Runtime offline”. Also provides 12 local MCP tools — health check, call/shared-screen capture, proactive calling and more — and writes finished calls into Feiyu memory. Requires the Feiyu QQ call bridge watcher (r32 or newer) with its local API at http://127.0.0.1:43110. QQ only."
   }
 }

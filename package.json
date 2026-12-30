@@ -1,7 +1,7 @@
 {
   "name": "dsh-feiyu-call-tools",
-  "version": "0.6.0",
-  "description": "DSH sidebar panel, 15-second boot animation entry and MCP tools for the Feiyu QQ video-call bridge.",
+  "version": "0.7.0",
+  "description": "DSH sidebar panel, ~18.4s boot animation with a 3D volumetric figure, call memory and 12 MCP tools for the Feiyu QQ video-call bridge (including proactive calling).",
   "license": "MIT",
   "author": "fangqiuci",
   "type": "module",
@@ -43,7 +43,9 @@
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   }
 }
